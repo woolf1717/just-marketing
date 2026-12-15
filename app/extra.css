@@ -1,0 +1,390 @@
+/* Okienka (zamiast prompt/confirm) */
+.dveil {
+  z-index: 100;
+  background: #000000a0;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  display: flex;
+  position: fixed;
+  inset: 0;
+}
+.dialog {
+  background: #1f1f1f;
+  border: 1px solid #3a3a3a;
+  border-radius: 14px;
+  flex-direction: column;
+  gap: 10px;
+  width: min(460px, 100%);
+  max-height: 90dvh;
+  padding: 20px;
+  display: flex;
+  overflow: auto;
+  box-shadow: 0 20px 60px #00000080;
+}
+.dialog h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.dialog p {
+  margin: 0;
+}
+.dopts {
+  flex-direction: column;
+  gap: 8px;
+  display: flex;
+}
+.dopt {
+  border: 1px solid #3a3a3a;
+  border-radius: 10px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px 10px 34px;
+  display: flex;
+  position: relative;
+  cursor: pointer;
+}
+.dopt.on {
+  border-color: #b4b8f0;
+  background: #b4b8f014;
+}
+.dopt input {
+  position: absolute;
+  top: 12px;
+  left: 10px;
+  accent-color: #b4b8f0;
+}
+.dbtns {
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+  display: flex;
+}
+
+/* Pasek górny: zapis, licznik zleceń, menu „więcej” */
+.save {
+  color: #a3a3a3;
+  font-size: 12px;
+}
+.save.error,
+.save.conflict {
+  color: #ff8a8a;
+}
+.badge {
+  color: #161616;
+  background: #ff8a8a;
+  border-radius: 9px;
+  min-width: 18px;
+  margin-left: 6px;
+  padding: 1px 5px;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-block;
+}
+.more {
+  position: relative;
+}
+.more summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+}
+.more summary::-webkit-details-marker {
+  display: none;
+}
+.menu-pop {
+  z-index: 50;
+  background: #1f1f1f;
+  border: 1px solid #3a3a3a;
+  border-radius: 12px;
+  flex-direction: column;
+  gap: 6px;
+  width: 260px;
+  padding: 10px;
+  display: flex;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  box-shadow: 0 12px 40px #00000080;
+}
+.menu-pop .btn {
+  text-align: left;
+}
+.menu-pop p {
+  margin: 0 0 4px;
+}
+.banner {
+  background: #3a2626;
+  border-bottom: 1px solid #5a3333;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  font-size: 13px;
+  display: flex;
+}
+.banner span {
+  flex: 1;
+  min-width: 200px;
+}
+
+/* Canvas: liczby, dokumentacja, AI, historia */
+.kpis {
+  flex-wrap: wrap;
+  gap: 16px;
+  display: flex;
+}
+.kpis b {
+  color: #ededed;
+  margin-left: 4px;
+}
+.docs {
+  border-top: 1px solid #333;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  display: flex;
+}
+.docs[open] {
+  display: flex;
+}
+.docs summary {
+  cursor: pointer;
+  margin-bottom: 4px;
+}
+.fld {
+  flex-direction: column;
+  gap: 5px;
+  display: flex;
+}
+.grid3 {
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  display: grid;
+}
+.docs .grid2 {
+  gap: 8px;
+}
+.docv {
+  margin: 0;
+  font-size: 13px;
+}
+.docv > div {
+  border-bottom: 1px solid #2c2c2c;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  display: flex;
+}
+.docv dt {
+  color: #a3a3a3;
+}
+.docv dd {
+  text-align: right;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.aiout {
+  white-space: pre-wrap;
+  background: #161616;
+  border: 1px solid #3a3a3a;
+  border-radius: 8px;
+  max-height: 50vh;
+  padding: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: auto;
+}
+.uptime {
+  gap: 2px;
+  margin-top: 6px;
+  display: flex;
+}
+.uptime i {
+  border-radius: 2px;
+  flex: 1;
+  max-width: 8px;
+  height: 18px;
+}
+.uptime i.ok {
+  background: #5bd6a0;
+}
+.uptime i.bad {
+  background: #ff8a8a;
+}
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Czat w podglądzie strony */
+.blog {
+  background: #1a1a1a;
+  border-top: 1px solid #333;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 35%;
+  padding: 10px 12px;
+  display: flex;
+  overflow: auto;
+}
+.bmsgline {
+  white-space: pre-wrap;
+  border-radius: 10px;
+  max-width: 85%;
+  padding: 8px 11px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.bmsgline.user {
+  color: #161616;
+  background: #b4b8f0;
+  align-self: flex-end;
+}
+.bmsgline.assistant {
+  background: #2a2a2a;
+  align-self: flex-start;
+}
+
+/* Zlecenia */
+.rst {
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: 12px;
+}
+.rst.nowe {
+  color: #ffb4b4;
+}
+.rst.w-toku {
+  color: #f0b45a;
+}
+.rst.zrobione {
+  color: #5bd6a0;
+}
+select.rst {
+  min-height: 34px;
+  padding: 6px 8px;
+}
+.aitem.req {
+  align-items: center;
+}
+.aitem.req > span {
+  flex: 1;
+}
+.sent {
+  color: #5bd6a0;
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+
+/* Logowanie */
+.login {
+  justify-content: center;
+  align-items: center;
+  min-height: 100dvh;
+  padding: 16px;
+  display: flex;
+}
+.login .card {
+  flex-direction: column;
+  gap: 12px;
+  width: min(360px, 100%);
+  display: flex;
+}
+.err {
+  color: #ff8a8a;
+  margin: 0;
+  font-size: 13px;
+}
+
+/* Druk / PDF */
+.printdoc {
+  display: none;
+}
+@media print {
+  .app,
+  .dveil {
+    display: none !important;
+  }
+  html,
+  body {
+    color: #000;
+    background: #fff;
+    height: auto;
+  }
+  .printdoc {
+    font-size: 11px;
+    display: block;
+  }
+  .printdoc h1 {
+    margin: 0 0 4px;
+    font-size: 20px;
+  }
+  .printdoc h2 {
+    margin: 18px 0 6px;
+    font-size: 15px;
+  }
+  .printdoc table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  .printdoc th,
+  .printdoc td {
+    text-align: left;
+    vertical-align: top;
+    border: 1px solid #bbb;
+    padding: 4px 6px;
+  }
+  .printdoc tr {
+    break-inside: avoid;
+  }
+  .printdoc p {
+    margin: 2px 0;
+  }
+  .pmeta {
+    color: #555;
+  }
+  .printdoc section {
+    break-inside: avoid-page;
+  }
+}
+
+/* Telefon */
+@media (max-width: 820px) {
+  .app > .top {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  .app > .top .seg {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .seg button {
+    white-space: nowrap;
+    padding: 8px 10px;
+  }
+  .crumb {
+    display: none;
+  }
+  .hint > span:first-child {
+    display: none;
+  }
+  .grid3 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .radial {
+    transform: scale(0.7);
+    transform-origin: bottom center;
+  }
+  .bbar {
+    flex-wrap: wrap;
+  }
+  .menu-pop {
+    position: fixed;
+    top: 56px;
+    right: 10px;
+  }
+}
+.fld,
+.fld .inp {
+  min-width: 0;
+}

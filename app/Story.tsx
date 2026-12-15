@@ -1,19 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { COLOR, STATUS, frameSrc, layers, type Flow } from "./lib";
+import { COLOR, DESC, STATUS, frameSrc, layers, type Flow } from "./lib";
 import "./client.css";
 
-const DESC: Record<string, string> = {
-  "Reklama Meta": "Reklama na Facebooku i Instagramie, która przyciąga nowe osoby.",
-  "Reklama Google": "Reklama w Google, gdy ktoś szuka Twojej usługi.",
-  "Strona www": "Strona, na którą trafiają zainteresowani.",
-  "Wizytówka Google": "Twoja firma w Mapach Google razem z opiniami klientów.",
-  "Post social": "Post w social mediach, który kieruje ludzi dalej.",
-  Film: "Film, który pokazuje Twoją ofertę.",
-  CRM: "Miejsce, w którym zbieramy kontakty od zainteresowanych.",
-  "Gen AI": "Treści przygotowywane z pomocą AI.",
-};
 
 // Widok dla klienta: lejek opowiedziany krok po kroku, bez canvasu.
 export default function Story({ flow, flows, folderName, top, onPick }: { flow: Flow; flows: Flow[]; folderName: string; top?: ReactNode; onPick: (id: string) => void }) {

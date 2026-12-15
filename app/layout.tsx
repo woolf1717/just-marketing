@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./sidebar.css";
+import "./extra.css";
 
 export const metadata: Metadata = {
   title: "Just Marketing",

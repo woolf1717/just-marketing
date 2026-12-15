@@ -1,11 +1,29 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { COLOR, STATUS, type Flow } from "./lib";
+import { COLOR, STATUS, type Flow, type Req } from "./lib";
+
+type PubReq = Pick<Req, "id" | "text" | "at" | "status" | "by">;
 
 // Widok dla klienta: najprostsze rzeczy, które może zrobić sam, i miejsce na prośby.
-export default function Simple({ client, onRequest, top }: { client: Flow; onRequest: (text: string) => void; top?: ReactNode }) {
+export default function Simple({
+  client,
+  requests,
+  onRequest,
+  top,
+}: {
+  client: Flow;
+  requests: PubReq[];
+  onRequest: (text: string) => Promise<boolean> | boolean | void;
+  top?: ReactNode;
+}) {
   const [text, setText] = useState("");
+  const [sent, setSent] = useState("");
+  const send = async (t: string) => {
+    const ok = await onRequest(t);
+    setSent(ok === false ? "Nie udało się wysłać. Spróbuj jeszcze raz." : "Wysłane: „" + t + "”. Agencja dostała powiadomienie.");
+    return ok !== false;
+  };
   return (
     <div className="simple">
       <div className="col">
@@ -19,19 +37,24 @@ export default function Simple({ client, onRequest, top }: { client: Flow; onReq
             Budżet reklam
           </div>
           <div className="grid2">
-            <button className="btn primary" onClick={() => onRequest("Zwiększ budżet reklam")}>
+            <button className="btn primary" onClick={() => send("Zwiększ budżet reklam")}>
               Dodaj budżet
             </button>
-            <button className="btn" onClick={() => onRequest("Zmniejsz budżet reklam")}>
+            <button className="btn" onClick={() => send("Zmniejsz budżet reklam")}>
               Zmniejsz budżet
             </button>
           </div>
-          <button className="btn" style={{ width: "100%", marginTop: 10 }} onClick={() => onRequest("Wstrzymaj reklamy")}>
+          <button className="btn" style={{ width: "100%", marginTop: 10 }} onClick={() => send("Wstrzymaj reklamy")}>
             Wstrzymaj reklamy
           </button>
           <p className="muted" style={{ margin: "10px 0 0" }}>
-            Przycisk zapisuje prośbę. Nic nie zmienia się na koncie reklamowym bez potwierdzenia.
+            Przycisk wysyła prośbę do agencji. Nic nie zmienia się na koncie reklamowym bez potwierdzenia.
           </p>
+          {sent ? (
+            <p className="sent" role="status">
+              {sent}
+            </p>
+          ) : null}
         </div>
         <div className="card">
           {client.nodes.map((x) => (
@@ -43,11 +66,10 @@ export default function Simple({ client, onRequest, top }: { client: Flow; onReq
         </div>
         <form
           className="card"
-          onSubmit={(ev) => {
+          onSubmit={async (ev) => {
             ev.preventDefault();
             if (!text.trim()) return;
-            onRequest(text.trim());
-            setText("");
+            if (await send(text.trim())) setText("");
           }}
         >
           <label className="lbl" htmlFor="rq">
@@ -60,13 +82,15 @@ export default function Simple({ client, onRequest, top }: { client: Flow; onReq
             </button>
           </div>
         </form>
-        {client.requests.length ? (
+        {requests.length ? (
           <div className="card">
-            <div className="lbl">Zlecenia (na razie zapisane tylko w tej przeglądarce)</div>
-            {client.requests.map((r) => (
+            <div className="lbl">Zlecenia</div>
+            {requests.map((r) => (
               <div className="line" key={r.id}>
                 <span>{r.text}</span>
-                <span className="muted">{new Date(r.at).toLocaleDateString("pl-PL")}</span>
+                <span className="muted nowrap">
+                  <span className={"rst " + r.status.replace(" ", "-")}>{r.status}</span> · {new Date(r.at).toLocaleDateString("pl-PL")}
+                </span>
               </div>
             ))}
           </div>

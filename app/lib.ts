@@ -1,10 +1,34 @@
-export type NodeData = { kind: string; name: string; url?: string; note?: string; status?: "live" | "down" | "unknown"; checkedAt?: string; preview?: boolean };
-export type Req = { id: string; text: string; at: string };
-export type Flow = { id: string; folderId: string; name: string; nodes: any[]; edges: any[]; requests: Req[] };
+export type NodeData = {
+  kind: string;
+  name: string;
+  url?: string;
+  note?: string;
+  status?: "live" | "down" | "unknown";
+  checkedAt?: string;
+  preview?: boolean;
+  // Dokumentacja elementu
+  owner?: string; // kto prowadzi
+  access?: string; // gdzie są dostępy (bez haseł)
+  utm?: string; // parametry UTM / link śledzący
+  tracking?: string; // piksel, konwersje, tagi
+  budget?: number; // budżet miesięczny, zł
+  spend?: number; // wydane w tym miesiącu, zł
+  leads?: number; // leady / konwersje w tym miesiącu
+  start?: string; // data startu
+  end?: string; // data końca
+};
+export type ReqStatus = "nowe" | "w toku" | "zrobione";
+export type Req = { id: string; folderId: string; flowId?: string; text: string; at: string; status: ReqStatus; by: "klient" | "agencja" };
+export type Flow = { id: string; folderId: string; name: string; nodes: any[]; edges: any[]; requests?: any[] };
 export type Client = Flow;
 export type Alert = { id: string; text: string };
-export type Folder = { id: string; name: string; closed?: boolean; alerts?: Alert[]; drive?: string };
-export type Db = { v: 2; current: string; menu: boolean; folders: Folder[]; flows: Flow[] };
+export type Folder = { id: string; name: string; closed?: boolean; alerts?: Alert[]; drive?: string; share?: string };
+// Dane zapisywane na serwerze
+export type Data = { v: 3; rev?: number; folders: Folder[]; flows: Flow[] };
+// Dane w aplikacji: to, co na serwerze, plus stan widoku z tej przeglądarki
+export type Db = Data & { current: string; menu: boolean };
+
+export const REQ_STATUSES: ReqStatus[] = ["nowe", "w toku", "zrobione"];
 
 export const KINDS = ["Reklama Meta", "Reklama Google", "Strona www", "Wizytówka Google", "Post social", "Film", "CRM", "Gen AI"];
 export const TABS = [
@@ -28,13 +52,44 @@ export const e = (a: string, b: string, loop = false) => ({
   ...(loop ? { animated: true, style: { stroke: "#b4b8f0" }, label: "statusy leadów → Meta" } : {}),
 });
 
-export function makeFlow(name: string, folderId: string, domain?: string): Flow {
+export const TEMPLATES = [
+  { id: "leadgen", name: "Pozyskiwanie leadów", hint: "Reklamy i post prowadzą na landing, leady trafiają do CRM, a ich statusy wracają do reklam." },
+  { id: "local", name: "Usługa lokalna", hint: "Wizytówka Google, strona i reklama w wyszukiwarce, telefony i formularze w jednym miejscu." },
+  { id: "shop", name: "Sklep internetowy", hint: "Reklamy i social prowadzą na produkt, potem koszyk, a porzucone koszyki wracają mailem." },
+  { id: "empty", name: "Pusty lejek", hint: "Zaczynasz od czystego canvasu." },
+];
+
+export function makeFlow(name: string, folderId: string, domain?: string, template = "leadgen"): Flow {
   const url = domain ? "https://" + domain : "";
+  const base = { id: uid(), folderId, name };
+  if (template === "empty") return { ...base, nodes: [], edges: [] };
+  if (template === "local")
+    return {
+      ...base,
+      nodes: [
+        n("gbp", 0, 0, { kind: "Wizytówka Google", name: "Wizytówka Google" }),
+        n("gads", 0, 150, { kind: "Reklama Google", name: "Reklama w wyszukiwarce" }),
+        n("post", 0, 300, { kind: "Post social", name: "Posty z realizacji" }),
+        n("site", 290, 150, { kind: "Strona www", name: "Strona usługi", url }),
+        n("crm", 580, 150, { kind: "CRM", name: "Telefony i formularze" }),
+      ],
+      edges: [e("gbp", "site"), e("gads", "site"), e("post", "site"), e("site", "crm"), e("gbp", "crm")],
+    };
+  if (template === "shop")
+    return {
+      ...base,
+      nodes: [
+        n("ad", 0, 0, { kind: "Reklama Meta", name: "Reklama katalogowa Meta" }),
+        n("gads", 0, 150, { kind: "Reklama Google", name: "Google Shopping" }),
+        n("post", 0, 300, { kind: "Post social", name: "Post z produktem" }),
+        n("product", 290, 150, { kind: "Strona www", name: "Strona produktu", url }),
+        n("cart", 580, 150, { kind: "Strona www", name: "Koszyk i zamówienie", url }),
+        n("crm", 870, 150, { kind: "CRM", name: "Mailing: porzucone koszyki" }),
+      ],
+      edges: [e("ad", "product"), e("gads", "product"), e("post", "product"), e("product", "cart"), e("cart", "crm"), e("crm", "ad", true)],
+    };
   return {
-    id: uid(),
-    folderId,
-    name,
-    requests: [],
+    ...base,
     nodes: [
       n("post", 0, 0, { kind: "Post social", name: "Post z linkiem" }),
       n("ad", 0, 150, { kind: "Reklama Meta", name: "Reklama Meta" }),
@@ -48,7 +103,19 @@ export function makeFlow(name: string, folderId: string, domain?: string): Flow 
   };
 }
 
+export const DESC: Record<string, string> = {
+  "Reklama Meta": "Reklama na Facebooku i Instagramie, która przyciąga nowe osoby.",
+  "Reklama Google": "Reklama w Google, gdy ktoś szuka Twojej usługi.",
+  "Strona www": "Strona, na którą trafiają zainteresowani.",
+  "Wizytówka Google": "Twoja firma w Mapach Google razem z opiniami klientów.",
+  "Post social": "Post w social mediach, który kieruje ludzi dalej.",
+  Film: "Film, który pokazuje Twoją ofertę.",
+  CRM: "Miejsce, w którym zbieramy kontakty od zainteresowanych.",
+  "Gen AI": "Treści przygotowywane z pomocą AI.",
+};
+
 const KEY = "just-marketing:v2";
+const UI = "just-marketing:ui";
 
 // Czy to wygląda jak adres strony (a nie nazwa firmy do szukania w Mapach).
 export const isUrl = (s: string) => /^https?:\/\//i.test(s) || /^[^\s]+\.[^\s]+$/.test(s);
@@ -67,10 +134,11 @@ export const frameSrc = (s: string) =>
         ? "https://" + s
         : "https://www.google.com/maps?output=embed&q=" + encodeURIComponent(s);
 
-export function loadDb(): Db {
+// Dane z localStorage z poprzedniej wersji aplikacji (do jednorazowego przeniesienia na serwer).
+export function localData(): Data | null {
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || "null");
-    if (d && d.v === 2 && Array.isArray(d.folders) && Array.isArray(d.flows)) return d;
+    if (d && d.v === 2 && Array.isArray(d.folders) && Array.isArray(d.flows)) return { v: 3, folders: d.folders, flows: d.flows };
   } catch {}
   try {
     const old = JSON.parse(localStorage.getItem("just-marketing:v1") || "null");
@@ -81,18 +149,49 @@ export function loadDb(): Db {
         folders.push(f);
         return { id: c.id, folderId: f.id, name: "Główny lejek", nodes: c.nodes || [], edges: c.edges || [], requests: c.requests || [] };
       });
-      return { v: 2, current: old.current || flows[0].id, menu: true, folders, flows };
+      return { v: 3, folders, flows };
     }
   } catch {}
-  const folder = { id: uid(), name: "Agencja Skali" };
-  const flow = makeFlow("Główny lejek", folder.id, "agencjaskali.pl");
-  return { v: 2, current: flow.id, menu: true, folders: [folder], flows: [flow] };
+  return null;
 }
 
-export function saveDb(d: Db) {
+export function starterData(): Data {
+  const folder = { id: uid(), name: "Agencja Skali" };
+  const flow = makeFlow("Główny lejek", folder.id, "agencjaskali.pl");
+  return { v: 3, folders: [folder], flows: [flow] };
+}
+
+export function loadUi(): { current: string; menu: boolean } {
   try {
-    localStorage.setItem(KEY, JSON.stringify(d));
+    const u = JSON.parse(localStorage.getItem(UI) || "null");
+    if (u) return { current: u.current || "", menu: u.menu !== false };
+    const d = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (d) return { current: d.current || "", menu: d.menu !== false };
   } catch {}
+  return { current: "", menu: true };
+}
+
+export function saveUi(u: { current: string; menu: boolean }) {
+  try {
+    localStorage.setItem(UI, JSON.stringify(u));
+  } catch {}
+}
+
+// Liczby do zakładki Analytics: budżet, wydatki, leady i koszt leada.
+export function totals(nodes: any[]) {
+  const sum = (k: "budget" | "spend" | "leads") => nodes.reduce((a, x) => a + (Number(x.data?.[k]) || 0), 0);
+  const budget = sum("budget");
+  const spend = sum("spend");
+  const leads = sum("leads");
+  return { budget, spend, leads, cpl: leads ? spend / leads : 0 };
+}
+
+export const zl = (v: number) => (v ? v.toLocaleString("pl-PL", { maximumFractionDigits: 2 }) + " zł" : "–");
+
+// Dane wysyłane do klienta: bez notatek wewnętrznych, dostępów i liczb.
+export function publicNode(x: any) {
+  const d = x.data || {};
+  return { id: x.id, type: x.type, position: x.position, data: { kind: d.kind, name: d.name, url: d.url, status: d.status, checkedAt: d.checkedAt } };
 }
 
 // Kolejność kroków lejka: węzły ułożone w warstwy od źródeł ruchu do celu.

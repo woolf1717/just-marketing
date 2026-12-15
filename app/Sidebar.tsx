@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { makeFlow, uid, type Db } from "./lib";
-import "./sidebar.css";
+import { TEMPLATES, makeFlow, uid, type Db } from "./lib";
+import { ask } from "./Dialog";
 
 const PEN = "M4 20h4L19 9l-4-4L4 16v4z";
 const BIN = "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13";
@@ -15,40 +15,42 @@ const Icon = ({ d }: { d: string }) => (
 // Menu po lewej: foldery (klienci) i lejki w nich.
 export default function Sidebar({ db, setDb }: { db: Db; setDb: (f: (d: Db) => Db) => void }) {
   const [moving, setMoving] = useState<string | null>(null);
-  const ask = (q: string, def = "") => (window.prompt(q, def) || "").trim();
+  const name = async (title: string, input: string, value = "") => (await ask({ title, input, value, ok: "Zapisz" }))?.value || "";
+  const sure = async (title: string, text: string) => !!(await ask({ title, text, ok: "Usuń", danger: true }));
 
-  const addFolder = () => {
-    const name = ask("Nazwa folderu");
+  const addFolder = async () => {
+    const name = (await ask({ title: "Nowy folder", text: "Folder to zwykle jeden klient.", input: "Nazwa folderu", placeholder: "np. Kowalski Okna", ok: "Dodaj" }))?.value;
     if (name) setDb((d) => ({ ...d, folders: [...d.folders, { id: uid(), name }] }));
   };
   const toggle = (id: string) => setDb((d) => ({ ...d, folders: d.folders.map((f) => (f.id === id ? { ...f, closed: !f.closed } : f)) }));
-  const addFlow = (folderId: string) => {
-    const name = ask("Nazwa lejka");
-    if (!name) return;
-    const f = makeFlow(name, folderId);
+  const addFlow = async (folderId: string) => {
+    const a = await ask({ title: "Nowy lejek", input: "Nazwa lejka", placeholder: "np. Kampania wiosenna", options: TEMPLATES, ok: "Utwórz" });
+    if (!a?.value) return;
+    const domain = a.option === "empty" ? "" : (await ask({ title: "Adres strony klienta", text: "Wpiszemy go w węzły stron. Możesz pominąć i uzupełnić później.", input: "Domena (opcjonalnie)", placeholder: "np. kowalski-okna.pl", optional: true, ok: "Dalej" }))?.value || "";
+    const f = makeFlow(a.value, folderId, domain.replace(/^https?:\/\//i, "").replace(/\/$/, ""), a.option);
     setDb((d) => ({ ...d, flows: [...d.flows, f], current: f.id, folders: d.folders.map((x) => (x.id === folderId ? { ...x, closed: false } : x)) }));
   };
-  const renameFolder = (id: string, old: string) => {
-    const name = ask("Nowa nazwa folderu", old);
-    if (name) setDb((d) => ({ ...d, folders: d.folders.map((f) => (f.id === id ? { ...f, name } : f)) }));
+  const renameFolder = async (id: string, old: string) => {
+    const n = await name("Zmień nazwę folderu", "Nazwa folderu", old);
+    if (n) setDb((d) => ({ ...d, folders: d.folders.map((f) => (f.id === id ? { ...f, name: n } : f)) }));
   };
-  const removeFolder = (id: string, name: string, count: number) => {
-    if (!window.confirm("Usunąć folder „" + name + "”" + (count ? " i wszystkie lejki w nim (" + count + ")" : "") + "? Tego nie da się cofnąć.")) return;
+  const removeFolder = async (id: string, nm: string, count: number) => {
+    if (!(await sure("Usunąć folder „" + nm + "”?", (count ? "Razem z nim znikną wszystkie lejki w środku (" + count + "). " : "") + "Kopię możesz zrobić wcześniej przyciskiem Eksport."))) return;
     setDb((d) => {
       const flows = d.flows.filter((f) => f.folderId !== id);
       return { ...d, folders: d.folders.filter((f) => f.id !== id), flows, current: flows.some((f) => f.id === d.current) ? d.current : flows[0]?.id || "" };
     });
   };
-  const renameFlow = (id: string, old: string) => {
-    const name = ask("Nowa nazwa lejka", old);
-    if (name) setDb((d) => ({ ...d, flows: d.flows.map((f) => (f.id === id ? { ...f, name } : f)) }));
+  const renameFlow = async (id: string, old: string) => {
+    const n = await name("Zmień nazwę lejka", "Nazwa lejka", old);
+    if (n) setDb((d) => ({ ...d, flows: d.flows.map((f) => (f.id === id ? { ...f, name: n } : f)) }));
   };
   const moveFlow = (id: string, folderId: string) => {
     setDb((d) => ({ ...d, flows: d.flows.map((f) => (f.id === id ? { ...f, folderId } : f)) }));
     setMoving(null);
   };
-  const removeFlow = (id: string, name: string) => {
-    if (!window.confirm("Usunąć lejek „" + name + "”? Tego nie da się cofnąć.")) return;
+  const removeFlow = async (id: string, nm: string) => {
+    if (!(await sure("Usunąć lejek „" + nm + "”?", "Kopię możesz zrobić wcześniej przyciskiem Eksport."))) return;
     setDb((d) => {
       const flows = d.flows.filter((f) => f.id !== id);
       return { ...d, flows, current: d.current === id ? flows[0]?.id || "" : d.current };
