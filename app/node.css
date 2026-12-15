@@ -1,0 +1,33 @@
+.node {
+  flex-direction: column;
+  width: 100%;
+  min-width: 200px;
+  height: 100%;
+  display: flex;
+}
+.node .frame {
+  flex: 1;
+  height: auto;
+  min-height: 120px;
+}
+.node .frame iframe {
+  width: 200%;
+  height: 200%;
+  transform: scale(0.5);
+}
+.node .m {
+  margin-top: auto;
+  padding-top: 6px;
+}
+.flow.ro .react-flow__resize-control {
+  display: none;
+}
+.elabel {
+  color: #b4b8f0;
+  pointer-events: none;
+  background: #161616;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 11px;
+  position: absolute;
+}

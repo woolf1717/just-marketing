@@ -1,0 +1,91 @@
+.centrum {
+  flex: 1;
+  min-width: 0;
+  padding: 24px;
+  overflow: auto;
+}
+.centrum .in {
+  flex-direction: column;
+  gap: 22px;
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+}
+.centrum h2 {
+  color: #a3a3a3;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.chead {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  display: flex;
+}
+.chips {
+  flex-wrap: wrap;
+  gap: 8px;
+  display: flex;
+}
+.chip {
+  background: #1f1f1f;
+  border: 1px solid #333;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.cgrid {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  display: grid;
+}
+.ccard {
+  background: #1f1f1f;
+  border: 1px solid #333;
+  border-radius: 12px;
+  flex-direction: column;
+  display: flex;
+  overflow: hidden;
+}
+.cthumb {
+  background: #fff;
+  height: 150px;
+  overflow: hidden;
+}
+.cthumb iframe {
+  transform-origin: 0 0;
+  pointer-events: none;
+  border: 0;
+  width: 400%;
+  height: 400%;
+  transform: scale(0.25);
+}
+.cbody {
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  display: flex;
+}
+.cbody b {
+  font-size: 14px;
+}
+.clinks {
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 4px;
+  font-size: 13px;
+  display: flex;
+}
+.clinks button {
+  color: #b4b8f0;
+  background: 0 0;
+  border: 0;
+  padding: 0;
+  font-size: 13px;
+  text-decoration: underline;
+}

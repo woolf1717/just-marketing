@@ -1,0 +1,154 @@
+.alerts {
+  flex-direction: column;
+  gap: 10px;
+  display: flex;
+}
+.alert {
+  color: #f3d9a4;
+  background: #2b2618;
+  border: 1px solid #5a4a22;
+  border-radius: 12px;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.45;
+  display: flex;
+}
+.alert i {
+  background: #f0b45a;
+  border-radius: 50%;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+}
+.alert.ok {
+  color: #a9e6cb;
+  background: #16261f;
+  border-color: #24503f;
+}
+.alert.ok i {
+  background: #5bd6a0;
+}
+.aadmin {
+  background: #1f1f1f;
+  border: 1px solid #333;
+  border-radius: 12px;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  display: flex;
+}
+.aadmin .r {
+  flex-wrap: wrap;
+  gap: 8px;
+  display: flex;
+}
+.aadmin .r .inp {
+  flex: 1;
+  min-width: 200px;
+}
+.aitem {
+  border-top: 1px solid #2e2e2e;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: 13px;
+  display: flex;
+}
+.story {
+  flex: 1;
+  min-width: 0;
+  padding: 28px 20px 48px;
+  overflow: auto;
+}
+.story .in {
+  flex-direction: column;
+  gap: 18px;
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+}
+.pills {
+  flex-wrap: wrap;
+  gap: 8px;
+  display: flex;
+}
+.pill {
+  color: #a3a3a3;
+  background: #1f1f1f;
+  border: 1px solid #3a3a3a;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.pill.on {
+  color: #161616;
+  background: #b4b8f0;
+  border-color: #b4b8f0;
+}
+.step {
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  display: flex;
+}
+.step .num {
+  color: #a3a3a3;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.step .rowc {
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  display: flex;
+}
+.scard {
+  background: #1f1f1f;
+  border: 1px solid #333;
+  border-radius: 16px;
+  flex: 260px;
+  max-width: 420px;
+  overflow: hidden;
+}
+.scard .th {
+  background: #fff;
+  height: 170px;
+  overflow: hidden;
+}
+.scard .th iframe {
+  transform-origin: 0 0;
+  pointer-events: none;
+  border: 0;
+  width: 400%;
+  height: 400%;
+  transform: scale(0.25);
+}
+.scard .bd {
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
+  display: flex;
+}
+.scard .kd {
+  color: #a3a3a3;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  font-size: 11px;
+}
+.scard b {
+  font-size: 17px;
+}
+.down {
+  color: #555;
+  justify-content: center;
+  display: flex;
+}
